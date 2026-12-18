@@ -1,0 +1,77 @@
+# SỔ TAY QUYẾT ĐỊNH KIẾN TRÚC: SKAAA IMAGE (decision-log.md)
+@project: SKAAA IMAGE | @authority: Người Dùng | @status: Bất Biến (Immutable Memory)
+
+> Tài liệu này lưu các quyết định chiến lược và kỹ thuật đã được Người Dùng phê duyệt.
+> AI tuyệt đối không tự ý lật lại hay hỏi lại những vấn đề đã chốt ở đây.
+> **Ngày reset:** 2026-12-19 (toàn bộ quyết định của dự án NLE tiền nhiệm đã chuyển vào `.skai-ai/2-memory/archive/darkworks-legacy/2-memory/decision-log.md`).
+
+---
+
+## 1. AI Sinh Dữ Liệu, Không Sinh Code (2026-12-19)
+- **Bối cảnh:** app tiền nhiệm dùng AI viết HTML/CSS/JS canvas, rồi một "converter" tách ra các trường chỉnh được. Converter thường xuyên lỗi, đặc biệt khi truyền ảnh.
+- **Quyết định:** AI chỉ được sinh **JSON Scene IR**. Không HTML, không CSS, không JS, không shader.
+- **Lý do:** code là dữ liệu tuỳ ý, không validate được, không map 1:1 với GUI handle, không patch an toàn được.
+- **Hệ quả:** khâu converter bị **khai tử hoàn toàn**. Prompt được viết lại để yêu cầu JSON.
+
+## 2. CPU Raster Thay Vì Vello (2026-12-19)
+- **Bối cảnh:** kế hoạch của Darkworks dùng Vello (GPU compute) vì đó là video editor 60fps.
+- **Quyết định:** app ảnh tĩnh dùng **rasterizer CPU** (coverage mask, anti-alias tuyến tính), tận dụng `crates/text/src/raster.rs`.
+- **Lý do:** tất định từng byte, chạy headless không cần GPU/driver, dễ CI, 200–500ms cho ảnh 4K là đủ.
+- **Hệ quả:** Vello chỉ là **backend tuỳ chọn tương lai** sau trait `Renderer` (Chặng 4, Task 4.7).
+
+## 3. Scene IR Là Nguồn Chân Lý Duy Nhất (2026-12-19)
+- **Quyết định:** GUI và renderer dùng **cùng một struct** `skai-scene::Document`. Không tạo struct song song kiểu "view model" rồi map tay.
+- **Lý do:** chính bước map tay là nơi app cũ làm mất dữ liệu.
+- **Hệ quả:** mọi field mới của IR phải có control GUI tương ứng trong cùng PR.
+
+## 4. Ảnh Là Asset File, Không Base64 (2026-12-19)
+- **Bối cảnh:** 4 bẫy của HTML canvas: async load race, tainted canvas, không đọc file local, ảnh không có id.
+- **Quyết định:** ảnh nằm trong `assets/`, tham chiếu bằng `id` + `sha256`; decode theo nhu cầu, cache LRU 512MB.
+- **Hệ quả:** xoá asset phải chặn nếu còn layer tham chiếu (hoặc cascade kèm xác nhận).
+
+## 5. AI Không Ghi Đè Việc Người Làm (2026-12-19)
+- **Quyết định:** tinh chỉnh bằng **JSON Patch (RFC 6902)**; field trong `locked_fields` bị từ chối; patch hiện trong panel diff để duyệt.
+- **Lý do:** nếu AI trả lại toàn bộ document, mọi chỉnh tay trước đó bị xoá — đây là lỗi phổ biến của app AI.
+- **Hệ quả:** sửa tay field nào ⇒ app tự thêm field đó vào `locked_fields`.
+
+## 6. Kế Thừa Text Engine Của FilmCraft (2026-12-19)
+- **Quyết định:** copy `crates/text`, `crates/geom`, `crates/color` từ `darkworks/`, giữ tên `filmcraft-*`, đánh dấu VENDOR EXEMPT.
+- **Lý do:** shaping/bidi/line-break/glyph cache là phần khó nhất và đã có test; viết lại tốn 1–2 tuần vô ích.
+- **Hệ quả:** cấm sửa file vendor; muốn thay đổi thì bọc ngoài bằng `skai-*`.
+
+## 7. Encode Ảnh Bằng `image` Crate (2026-12-19)
+- **Quyết định:** `skai-export` dùng trực tiếp `image` 0.25, **không** kéo `filmcraft-export` (vốn là pipeline video).
+- **Lý do:** nhanh nhất, ít phụ thuộc, đủ PNG/JPEG/WebP/TIFF/BMP.
+- **Hệ quả:** ghi file không kèm timestamp để giữ tính tất định.
+
+## 8. Trừu Tượng Hoá Provider AI (2026-12-19)
+- **Quyết định:** trait `AiProvider` với 3 backend: `opencode` (mặc định), `openai_compat` (baseURL/model/apiKey), `mock` (test).
+- **Bối cảnh môi trường:** máy có `opencode` v2.5.1 (`serve`/`api`/`run`/`acp`/`mcp`) và provider `sensenova` OpenAI-compatible; không có Ollama.
+- **Hệ quả:** app không lưu API key mặc định; key chỉ nằm trong config khi dùng `openai_compat`.
+
+## 9. Hai Chiều Với Agent Qua MCP (2026-12-19)
+- **Quyết định:** Chặng 4 mở MCP server (`rmcp`) để agent mở app và gọi `scene.get`, `scene.apply_patch`, `render.export`, `asset.import`.
+- **Lý do:** chiều "app → AI" một mình thì người vẫn phải copy-paste; MCP cho phép agent thao tác trực tiếp.
+
+## 10. Không Kế Thừa Luật NLE (2026-12-19)
+- **Quyết định:** bỏ luật `Tick` (`1s = 254_016_000_000 ticks`), bỏ cấm `f64`, bỏ phân tầng L0–L6 của video.
+- **Giữ lại:** Never Crash (cấm unwrap/expect/panic), trần 700 dòng/file, SemVer, 3 ngăn kéo `.skai-ai/`.
+- **Lý do:** app ảnh tĩnh, toạ độ `f64` là hợp lý; áp luật video vào sẽ làm code rối không cần thiết.
+
+## 11. Ngôn Ngữ (2026-12-19)
+- **Quyết định:** tài liệu và giải thích cho Người Dùng bằng **tiếng Việt**; code, tên file, comment, log, commit message bằng **tiếng Anh**.
+
+## 12. Đặt Tên (2026-12-19)
+- **Sản phẩm:** `Skaaa Image`. Binary: `skaaa`. Workspace: `skaaa-image`. Crate mới: tiền tố `skai-` (`skai-scene`, `skai-raster2d`, `skai-render`, `skai-export`, `skai-ai`, `skai-ui`). Bộ nhớ: `.skai-ai/`.
+- **Lý do:** tiền tố giúp phân biệt rõ mã dự án với lớp nền `filmcraft-*` khi grep.
+
+## 13. Viết Lại Harness Từ Đầu, Không Kế Thừa Harness NLE (2026-12-19)
+- **Bối cảnh:** harness copy từ dự án NLE có 3 lỗi chí mạng: `filesize_exceptions.txt` miễn trần 700 dòng cho chính `apps/skaaa/`; `drive_feature.py` trỏ tới `skaaa-cli` không tồn tại và 4 feature video không tồn tại; `debug-workflow` dặn tìm bẫy "dùng `f64` thay vì `Tick`" — mâu thuẫn với quyết định #10.
+- **Quyết định:** viết lại 4 script + xoá `check_file_size.py`. Mọi script báo `PASS / FAIL / SKIP` để dùng được trước khi có workspace.
+- **Lý do:** harness sai còn tệ hơn không có harness — nó khiến agent tin vào tín hiệu giả.
+
+## 14. Render Determinism Là Cổng Số 8, Không Thể Bỏ Qua (2026-12-19)
+- **Quyết định:** `run_e2e_audit.py` render mỗi fixture **2 lần** và so SHA-256. Lệch ⇒ `FAIL`.
+- **Lý do:** nếu cùng một `project.json` ra hai kết quả khác nhau thì chỉnh tay của Người Dùng không còn giá trị, và cam kết "tất định" ở khẩu quyết #2 trở thành lời nói suông.
+- **Hệ quả:** mọi feature render mới phải kèm fixture + hash; cấm `HashMap` iteration trong đường render, cấm timestamp, cấm phụ thuộc font hệ thống.
+- **Phụ:** `drive_feature.py` dùng 6 feature thật (`sk-01,02,03,04,05,16`); feature chưa có code trả `SKIP`, không trả `PASS` giả.

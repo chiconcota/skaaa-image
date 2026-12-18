@@ -1,0 +1,17 @@
+# Rust build output
+/target/
+
+# Python cache (harness scripts)
+__pycache__/
+*.pyc
+
+# Render output and test evidence (regenerated, never committed)
+/out/
+/renders/
+target/feature_evidence/
+
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp

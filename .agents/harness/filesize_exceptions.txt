@@ -1,0 +1,14 @@
+# VENDOR EXEMPTIONS - file size audit (filesize_exceptions.txt)
+# =============================================================
+# Rules:
+# 1. Only upstream crates copied from FilmCraft may appear here. They keep their
+#    original line counts so the upstream code stays byte-identical.
+# 2. Anything written for Skaaa (skai-* crates, apps/skaaa) must stay under the
+#    700 line cap. Adding one here requires direct approval from the user.
+#
+# Syntax: one relative path or directory prefix per line, from the repo root.
+
+# FilmCraft upstream crates (vendored, do not modify)
+crates/geom/
+crates/color/
+crates/text/
