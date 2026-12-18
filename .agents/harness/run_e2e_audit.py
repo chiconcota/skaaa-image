@@ -107,6 +107,11 @@ def main() -> None:
 
     results: list[tuple[str, str, str]] = []
     has_workspace = gate_workspace()
+    record(
+        results, "workspace",
+        PASS if has_workspace else SKIP,
+        "Cargo.toml found" if has_workspace else "no Cargo.toml yet",
+    )
 
     # 1-4: build gates, skipped until the workspace exists.
     if not has_workspace:

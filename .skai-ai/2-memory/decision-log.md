@@ -87,3 +87,11 @@
 - **Phát hiện 2:** `craft-font-catalog` là **git dependency** (`github.com/storytold/craft-libs`, rev `f01f6aca`), cần mạng lần build đầu.
 - **Phát hiện 3:** cả 3 crate dùng `version.workspace`, `edition.workspace`, `lints.workspace` ⇒ **bắt buộc** có `Cargo.toml` workspace ở gốc thì mới build được.
 - **Đã kiểm chứng:** `diff -r` cả 4 thư mục với nguồn → byte-identical. `audit.py`: 18 file vendor exempt, 0 vi phạm. Cổng `bundled fonts` chuyển `PASS`.
+
+## 17. Cấu Hình Cargo Workspace Root (2026-12-19)
+- **Toolchain:** `rust-toolchain.toml` ghim `channel = "1.100.1"`, `profile = "minimal"`, kèm `rustfmt` + `clippy`. `rust-version` tối thiểu trong `[workspace.package]` là `1.95` (theo FilmCraft) — build tất định, không trôi theo `stable`.
+- **Edition 2024, resolver 3.** `members = ["crates/*"]`; `apps/*` sẽ thêm khi có binary (Task 1.7).
+- **Lints kế thừa nguyên FilmCraft:** `unsafe_code = "forbid"`; clippy giữ `too_many_arguments`, `wildcard_imports` = deny. Luật Never Crash (`unwrap_used`, `expect_used`, `panic`) sẽ bật **trong từng crate `skai-*`** bằng attribute, không đặt ở workspace — để không bắn vào crate vendor.
+- **`[workspace.lints.cargo]` allow 2 cảnh báo:** `unused_dependencies` (vendor khai `filmcraft-color` mà không dùng — không được sửa file vendor) và `unused_workspace_dependencies` (dependency nền khai trước cho `skai-*`).
+- **`Cargo.lock` được commit** — app nhị phân, cần build lặp lại được.
+- **Kiểm chứng:** `cargo check --workspace --all-targets` + `cargo test -p filmcraft-text` + `cargo clippy -- -D warnings` → **0 warning, 0 error**. Text engine thật sự chạy (shaping + glyph mask test pass).

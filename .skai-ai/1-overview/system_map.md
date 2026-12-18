@@ -105,7 +105,7 @@ Hai chiều với AI:
 
 | Module / Crate | Trạng thái | Mô tả | Mục tiêu kế tiếp |
 | :--- | :---: | :--- | :--- |
-| **Workspace & Harness** | 🟡 | Harness viết lại xong (4 script, 10 cổng, 6 feature); workspace chưa khởi tạo | Khởi tạo `Cargo.toml` + copy vendor crates |
+| **Workspace & Harness** | 🟢 | Workspace root (edition 2024, resolver 3, toolchain ghim 1.100.1) + harness 10 cổng đã chạy thật: 5 PASS / 0 FAIL | Thêm `apps/skaaa` ở Task 1.7 |
 | **Scene IR (`skai-scene`)** | 🔴 | Document/Layer/Content, validate, JSON Patch | Viết theo `scene_ir_spec.md` |
 | **Raster 2D (`skai-raster2d`)** | 🔴 | Gradient, stroke, mask, blend, compositing | Tách từ `text::raster`, mở rộng |
 | **Render (`skai-render`)** | 🔴 | Document → RGBA8, supersample, tất định | Chặng 1 |
@@ -138,6 +138,13 @@ flowchart TD
 ---
 
 ## 8. NHẬT KÝ THAY ĐỔI GẦN NHẤT (RECENT LOGS)
+
+- **2026-12-19 (Ca 4 — Cargo Workspace Root, Vendor Crates Build Được):**
+  - Cài Rust `1.100.1` (rustup, stable) và ghim trong `rust-toolchain.toml`.
+  - Tạo `Cargo.toml` workspace: `edition 2024`, `resolver 3`, `[workspace.package]` (version 0.1.0, license MIT OR Apache-2.0, `rust-version 1.95`), `[workspace.lints]` kế thừa FilmCraft (`unsafe_code = forbid`), profile dev/release theo upstream (decision-log #17).
+  - `[workspace.lints.cargo]` allow `unused_dependencies` + `unused_workspace_dependencies` để không phải sửa manifest của crate vendor.
+  - **Kiểm chứng thật:** `cargo check --workspace --all-targets` 0 warning; `cargo clippy -- -D warnings` sạch; `cargo test -p filmcraft-text` PASS (shaping + glyph mask). Cổng E2E: **5 PASS** (check, test, clippy, static audit, fonts), 4 SKIP (chưa có binary `skaaa`), **0 FAIL**.
+  - `Cargo.lock` được commit để build lặp lại được.
 
 - **2026-12-19 (Ca 3 — Duyệt Scene IR & Copy Vendor Crates):**
   - `scene_ir_spec.md` được Người Dùng **duyệt nguyên trạng**: 5 `Content`, 13 `BlendMode`, 9 mã lỗi, `locked_fields` dạng JSON pointer (decision-log #15).

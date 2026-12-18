@@ -1,0 +1,60 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+default-members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+
+[workspace.dependencies]
+# Internal crates.
+filmcraft-geom = { path = "crates/geom" }
+filmcraft-color = { path = "crates/color" }
+filmcraft-text = { path = "crates/text" }
+
+# Upstream font catalog. Pinned to the same revision as the FilmCraft tree so
+# the bundled faces stay identical.
+craft-font-catalog = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "f01f6aca3afdf664b6c3e651e8e58caddc701c62", default-features = false }
+
+# Foundation.
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+thiserror = "2"
+proptest = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "tiff", "bmp"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+cognitive_complexity = "allow"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
+needless_range_loop = "allow"
+type_complexity = "allow"
+
+# Vendored crates are kept byte-identical to upstream, so their manifest warnings
+# are not ours to fix. Workspace dependencies are declared ahead of the crates
+# that will consume them.
+[workspace.lints.cargo]
+unused_dependencies = "allow"
+unused_workspace_dependencies = "allow"
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+# Dependencies keep full optimisation in dev builds; line tables stay on for
+# readable panics.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

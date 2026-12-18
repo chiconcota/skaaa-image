@@ -10,7 +10,7 @@
 - **Git:** ✅ repo đã khởi tạo trên nhánh **`main`**. Baseline commit `82fc371` — `chore: bootstrap agent cockpit, architecture docs and audit harness` (77 file, 5.854 dòng). Working tree sạch.
 - **Chưa có remote** — chưa `git remote add origin`.
 - **Môi trường:** Linux x86_64, Rust (chưa có `Cargo.toml`), `opencode` v2.5.1 làm AI provider, Python 3.14.
-- **Kiểm toán cuối phiên:** `run_e2e_audit.py` → 1 PASS (static audit), 8 SKIP (chưa có workspace/binary/fixture chạy được), 0 FAIL.
+- **Kiểm toán cuối phiên:** `run_e2e_audit.py --no-release` → **5 PASS** (cargo check, cargo test, cargo clippy, static audit, bundled fonts), 4 SKIP (chưa có binary `skaaa`), 0 FAIL.
 
 ---
 
@@ -53,9 +53,12 @@ Thay bằng: danh sách module đúng, 10 cổng, 6 feature, checklist GUI 8 bư
 | Copy vendor crates | ✅ **đã copy** `geom` + `color` + `text` + `assets/fonts` (decision-log #16), `diff -r` byte-identical |
 | `git init` | ✅ xong, đã push lên `origin/main` |
 
-**Còn chặn (mới phát sinh):**
-1. **Chưa có Rust toolchain trên máy.** `cargo` và `rustc` đều `command not found` ⇒ không thể `cargo check` để chứng minh 3 crate vendor build được. Cần cài `rustup` (workspace của FilmCraft khai `rust-version = "1.95"`).
-2. **Chưa có `Cargo.toml` gốc.** Cả 3 crate vendor dùng `version.workspace` / `edition.workspace` / `lints.workspace` nên **hiện tại không build được** cho tới khi có workspace root (Task 1.1).
+**Còn chặn:** không còn. Toolchain đã cài, workspace đã có.
+
+| Chặn cũ | Trạng thái |
+|---|---|
+| Chưa có Rust toolchain | ✅ `rustc 1.100.1` / `cargo 1.100.1` (rustup, stable), ghim trong `rust-toolchain.toml` |
+| Chưa có `Cargo.toml` gốc | ✅ đã tạo workspace root (Task 1.1) — 3 crate vendor build được |
 
 ---
 
@@ -64,9 +67,9 @@ Thay bằng: danh sách module đúng, 10 cổng, 6 feature, checklist GUI 8 bư
 - [x] **0.** Duyệt `scene_ir_spec.md`.
 - [x] **1.** `git init` + commit baseline + push `origin/main`.
 - [x] **2.** Copy `crates/{geom,color,text}` + `assets/fonts` (Task 1.2, phần copy) — byte-identical.
-- [ ] **3.** **Cài Rust toolchain (`rustup`)** — chặn toàn bộ phần còn lại, hiện `cargo` không tồn tại.
-- [ ] **4.** `Cargo.toml` workspace + `rust-toolchain.toml` + `[workspace.lints]` (Task 1.1).
-- [ ] **5.** `cargo check` để chứng minh 3 crate vendor build được (Task 1.2, phần verify).
+- [x] **3.** Cài Rust toolchain (`rustup`) — `rustc 1.100.1`.
+- [x] **4.** `Cargo.toml` workspace + `rust-toolchain.toml` + `[workspace.lints]` (Task 1.1).
+- [x] **5.** `cargo check` / `test` / `clippy` — 3 crate vendor build sạch, 0 warning.
 - [ ] **6.** `skai-scene`: `document.rs`, `layer.rs`, `content.rs`, `validate.rs` (Task 1.3).
 - [ ] **7.** `skai-raster2d` → `skai-render` → `skai-export` → CLI (Task 1.4–1.7).
 - [ ] **8.** Bật cổng determinism thật: chạy `run_e2e_audit.py`, gate 8 phải PASS.
@@ -76,7 +79,9 @@ Thay bằng: danh sách module đúng, 10 cổng, 6 feature, checklist GUI 8 bư
 ## 5. BẪY ĐÃ BIẾT
 
 - **Archive NLE vẫn nằm trên đĩa:** `.skai-ai/2-memory/archive/darkworks-legacy/` chứa rule video. Không tự nạp (ngoài `.agents/`), nhưng khi grep phải phân biệt.
-- **Harness chưa từng chạy với workspace thật:** 3 script mới chưa được kiểm chứng với `Cargo.toml` + binary thật. Ca đầu tiên có code phải soi kỹ output, đặc biệt `LAYER_RULES` trong `audit.py` (tên package thật có thể lệch).
+- **Harness đã chạy với workspace thật:** 5/9 cổng PASS, 0 FAIL. `LAYER_RULES` trong `audit.py` mới chỉ được kiểm với crate vendor (bị bỏ qua) — sẽ có tác dụng thật khi `skai-*` xuất hiện, lúc đó soi lại tên package.
+- **Cảnh báo manifest của vendor:** `crates/text` khai `filmcraft-color` nhưng không dùng. Không sửa file vendor; đã xử lý bằng `[workspace.lints.cargo] unused_dependencies = "allow"`.
+- **`unused_workspace_dependencies`:** các dependency nền (`serde_json`, `thiserror`, `image`, `filmcraft-geom`, `filmcraft-text`) đã khai trước nhưng chưa crate nào dùng ⇒ đã allow, nhớ gỡ allow khi đủ crate dùng.
 - **Font đã có, nhưng nằm ở `assets/fonts/`:** `crates/text` dùng `include_bytes!("../../../assets/fonts/*.ttf")` — sửa font hay xoá thư mục này là build fail. Cổng 6 hiện PASS với 8 file.
 - **`craft-font-catalog` là git dependency** (`storytold/craft-libs`, rev `f01f6aca`) ⇒ build đầu tiên cần mạng.
 - **`tests/fixtures/poster_basic.json` viết trước khi schema được duyệt:** nếu Người Dùng đổi schema, phải sửa fixture theo.
