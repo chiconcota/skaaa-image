@@ -7,7 +7,8 @@
 ---
 
 ## 1. NHÁNH GIT & TRẠNG THÁI
-- **Git:** ❌ **chưa có repo**. `git init` chưa chạy. Mọi file chưa được phiên bản hoá.
+- **Git:** ✅ repo đã khởi tạo trên nhánh **`main`**. Baseline commit `82fc371` — `chore: bootstrap agent cockpit, architecture docs and audit harness` (77 file, 5.854 dòng). Working tree sạch.
+- **Chưa có remote** — chưa `git remote add origin`.
 - **Môi trường:** Linux x86_64, Rust (chưa có `Cargo.toml`), `opencode` v2.5.1 làm AI provider, Python 3.14.
 - **Kiểm toán cuối phiên:** `run_e2e_audit.py` → 1 PASS (static audit), 8 SKIP (chưa có workspace/binary/fixture chạy được), 0 FAIL.
 
@@ -55,7 +56,7 @@ Thay bằng: danh sách module đúng, 10 cổng, 6 feature, checklist GUI 8 bư
 ## 4. KẾ HOẠCH CA KẾ TIẾP
 
 - [ ] **0.** Nhận duyệt `scene_ir_spec.md` (hoặc danh sách sửa).
-- [ ] **1.** `git init` + commit `chore: bootstrap agent cockpit, architecture docs and audit harness`.
+- [x] **1.** `git init` + commit `chore: bootstrap agent cockpit, architecture docs and audit harness`.
 - [ ] **2.** `Cargo.toml` workspace + `rust-toolchain.toml` + `[workspace.lints]` (Task 1.1).
 - [ ] **3.** Copy `crates/{geom,color,text}` + font, `cargo check` (Task 1.2).
 - [ ] **4.** `skai-scene`: `document.rs`, `layer.rs`, `content.rs`, `validate.rs` (Task 1.3).
@@ -70,4 +71,3 @@ Thay bằng: danh sách module đúng, 10 cổng, 6 feature, checklist GUI 8 bư
 - **Harness chưa từng chạy với workspace thật:** 3 script mới chưa được kiểm chứng với `Cargo.toml` + binary thật. Ca đầu tiên có code phải soi kỹ output, đặc biệt `LAYER_RULES` trong `audit.py` (tên package thật có thể lệch).
 - **Không có font bundle:** chưa copy `crates/text` ⇒ cổng 6 đang SKIP. Không có font nhúng thì render **không thể** tất định.
 - **`tests/fixtures/poster_basic.json` viết trước khi schema được duyệt:** nếu Người Dùng đổi schema, phải sửa fixture theo.
-- **Không có `.gitignore`:** khi `git init` nhớ thêm `target/`, `__pycache__/`, `*.png` sinh ra khi test.
