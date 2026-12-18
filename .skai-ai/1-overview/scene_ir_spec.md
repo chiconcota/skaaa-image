@@ -1,5 +1,5 @@
 # ĐẶC TẢ SCENE IR — NGUỒN CHÂN LÝ DUY NHẤT (scene_ir_spec.md)
-@project: SKAAA IMAGE | @status: BẢN NHÁP CHỜ DUYỆT | @owner: Người Dùng
+@project: SKAAA IMAGE | @status: ✅ ĐÃ DUYỆT 2026-12-19 (5 Content, 13 BlendMode, 9 mã lỗi) | @owner: Người Dùng
 
 > Đây là tài liệu quan trọng nhất của dự án. Mọi thứ khác (`render`, `ui`, `ai`) đều phái sinh từ schema này.
 > Nguyên tắc: **mỗi field ở đây phải có đúng một control trong GUI.** Không có field mồ côi.

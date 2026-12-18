@@ -75,3 +75,15 @@
 - **Lý do:** nếu cùng một `project.json` ra hai kết quả khác nhau thì chỉnh tay của Người Dùng không còn giá trị, và cam kết "tất định" ở khẩu quyết #2 trở thành lời nói suông.
 - **Hệ quả:** mọi feature render mới phải kèm fixture + hash; cấm `HashMap` iteration trong đường render, cấm timestamp, cấm phụ thuộc font hệ thống.
 - **Phụ:** `drive_feature.py` dùng 6 feature thật (`sk-01,02,03,04,05,16`); feature chưa có code trả `SKIP`, không trả `PASS` giả.
+
+## 15. Scene IR Được Duyệt Làm Hợp Đồng Bất Biến (2026-12-19)
+- **Quyết định:** Người Dùng duyệt `scene_ir_spec.md` nguyên trạng: **5 loại `Content`** (`text`, `shape`, `image`, `path`, `group`), **13 `BlendMode`**, **9 mã lỗi** `E001..E009`, `locked_fields` dạng JSON pointer tương đối trong layer.
+- **Hệ quả:** từ nay schema này là hợp đồng. Mọi thay đổi phải là MINOR (`#[serde(default)]`) hoặc MAJOR (kèm migration script). Cấm tự ý thêm/bớt `Content` type.
+- **Hệ quả 2:** fixture `tests/fixtures/poster_basic.json` được chốt làm baseline cho cổng determinism.
+
+## 16. Copy Vendor Crates: geom + color + text + assets/fonts (2026-12-19)
+- **Quyết định:** copy từ `darkworks/`: `crates/geom` (`filmcraft-geom`), `crates/color` (`filmcraft-color`), `crates/text` (`filmcraft-text`), và **`assets/fonts/`**.
+- **Phát hiện khi copy:** `crates/text` **không tự chứa font** — `fonts.rs` dùng `include_bytes!("../../../assets/fonts/*.ttf")`. Copy crate mà không copy font là build fail ngay. 7 file TTF + license OFL, 3.5 MB.
+- **Phát hiện 2:** `craft-font-catalog` là **git dependency** (`github.com/storytold/craft-libs`, rev `f01f6aca`), cần mạng lần build đầu.
+- **Phát hiện 3:** cả 3 crate dùng `version.workspace`, `edition.workspace`, `lints.workspace` ⇒ **bắt buộc** có `Cargo.toml` workspace ở gốc thì mới build được.
+- **Đã kiểm chứng:** `diff -r` cả 4 thư mục với nguồn → byte-identical. `audit.py`: 18 file vendor exempt, 0 vi phạm. Cổng `bundled fonts` chuyển `PASS`.

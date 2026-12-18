@@ -110,7 +110,7 @@ Hai chiều với AI:
 | **Raster 2D (`skai-raster2d`)** | 🔴 | Gradient, stroke, mask, blend, compositing | Tách từ `text::raster`, mở rộng |
 | **Render (`skai-render`)** | 🔴 | Document → RGBA8, supersample, tất định | Chặng 1 |
 | **Export (`skai-export`)** | 🔴 | PNG/JPEG/WebP/TIFF/BMP, không metadata thời gian | Chặng 1 |
-| **Text engine (vendor)** | 🟢 | `crates/text` của FilmCraft — shaping/layout/raster đã hoàn chỉnh | Copy + viết test tất định |
+| **Text engine (vendor)** | 🟢 | `crates/text` + `crates/geom` + `crates/color` + `assets/fonts` đã copy về repo (byte-identical) | Viết test tất định sau khi có workspace |
 | **UI Editor (`skai-ui`)** | 🔴 | Viewport, 8 handle, Layers, Inspector, Assets, undo | Chặng 2 |
 | **AI (`skai-ai`)** | 🔴 | Provider (opencode/openai_compat/mock), prompt, validator, patch, MCP | Chặng 3 |
 | **Batch / CLI** | 🔴 | `skaaa render`, `skaaa export --scale 4` | Chặng 4 |
@@ -138,6 +138,13 @@ flowchart TD
 ---
 
 ## 8. NHẬT KÝ THAY ĐỔI GẦN NHẤT (RECENT LOGS)
+
+- **2026-12-19 (Ca 3 — Duyệt Scene IR & Copy Vendor Crates):**
+  - `scene_ir_spec.md` được Người Dùng **duyệt nguyên trạng**: 5 `Content`, 13 `BlendMode`, 9 mã lỗi, `locked_fields` dạng JSON pointer (decision-log #15).
+  - Copy từ `darkworks/`: `crates/geom` (`filmcraft-geom`), `crates/color` (`filmcraft-color`), `crates/text` (`filmcraft-text`), và **`assets/fonts/`** (7 TTF + license OFL, 3.5 MB). `diff -r` xác nhận cả 4 thư mục **byte-identical** với nguồn (decision-log #16).
+  - Phát hiện: `crates/text` không tự chứa font (`include_bytes!("../../../assets/fonts/…")`) ⇒ copy crate mà thiếu `assets/fonts` là build fail. Cả 3 crate dùng `version.workspace`/`lints.workspace` ⇒ cần `Cargo.toml` gốc mới build được.
+  - Cổng `bundled fonts` chuyển `SKIP` → **`PASS`** (8 file). `audit.py`: 18 file vendor exempt, 0 vi phạm trần dòng, ranh giới crate OK.
+  - **Chặn mới:** máy chưa có `cargo`/`rustc` ⇒ chưa chứng minh được build. Cần cài `rustup` trước Task 1.1.
 
 - **2026-12-19 (Ca 2 — Viết lại toàn bộ Harness & Buồng Lái AI cho dự án ảnh):**
   - Viết lại 4 script trong `.agents/harness/`: `audit.py` (trần 700 dòng + **ranh giới crate L0–L5** thay `cargo xtask layers` đã mất + **dependency cấm**), `run_e2e_audit.py` (**10 cổng**, bỏ VA-API, thêm **render determinism** so SHA-256 + fixture validation), `drive_feature.py` (6 feature thật `sk-01/02/03/04/05/16` thay 4 feature NLE), `filesize_exceptions.txt` (chỉ còn 3 crate vendor — **bỏ `apps/skaaa/`** vốn bị miễn trần sai). Xoá `check_file_size.py`.

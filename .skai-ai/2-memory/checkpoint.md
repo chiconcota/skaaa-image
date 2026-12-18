@@ -45,23 +45,31 @@ Thay bằng: danh sách module đúng, 10 cổng, 6 feature, checklist GUI 8 bư
 
 ---
 
-## 3. QUYẾT ĐỊNH CHỜ NGƯỜI DÙNG DUYỆT (BLOCKING)
+## 3. TRẠNG THÁI CÁC QUYẾT ĐỊNH CHẶN (ĐÃ GIẢI TOẢ HẾT)
 
-1. **`scene_ir_spec.md`** — 5 loại `Content` (text/shape/image/path/group), 13 `BlendMode`, `locked_fields` dạng JSON pointer tương đối, 9 mã lỗi `E001..E009`. Đủ chưa? Cần thêm text-on-path / shadow / gradient mesh ngay từ đầu?
-2. **Copy vendor crates** — `crates/{geom,color,text}` từ `/run/media/chiconcota/data/darkworks/crates/`, giữ tên `filmcraft-*`.
-3. **`git init`** + commit baseline.
+| Quyết định | Trạng thái |
+|---|---|
+| `scene_ir_spec.md` | ✅ **đã duyệt** (2026-12-19) — 5 Content, 13 BlendMode, 9 mã lỗi. Xem decision-log #15 |
+| Copy vendor crates | ✅ **đã copy** `geom` + `color` + `text` + `assets/fonts` (decision-log #16), `diff -r` byte-identical |
+| `git init` | ✅ xong, đã push lên `origin/main` |
+
+**Còn chặn (mới phát sinh):**
+1. **Chưa có Rust toolchain trên máy.** `cargo` và `rustc` đều `command not found` ⇒ không thể `cargo check` để chứng minh 3 crate vendor build được. Cần cài `rustup` (workspace của FilmCraft khai `rust-version = "1.95"`).
+2. **Chưa có `Cargo.toml` gốc.** Cả 3 crate vendor dùng `version.workspace` / `edition.workspace` / `lints.workspace` nên **hiện tại không build được** cho tới khi có workspace root (Task 1.1).
 
 ---
 
 ## 4. KẾ HOẠCH CA KẾ TIẾP
 
-- [ ] **0.** Nhận duyệt `scene_ir_spec.md` (hoặc danh sách sửa).
-- [x] **1.** `git init` + commit `chore: bootstrap agent cockpit, architecture docs and audit harness`.
-- [ ] **2.** `Cargo.toml` workspace + `rust-toolchain.toml` + `[workspace.lints]` (Task 1.1).
-- [ ] **3.** Copy `crates/{geom,color,text}` + font, `cargo check` (Task 1.2).
-- [ ] **4.** `skai-scene`: `document.rs`, `layer.rs`, `content.rs`, `validate.rs` (Task 1.3).
-- [ ] **5.** `skai-raster2d` → `skai-render` → `skai-export` → CLI (Task 1.4–1.7).
-- [ ] **6.** Bật cổng determinism thật: chạy `run_e2e_audit.py`, gate 8 phải PASS.
+- [x] **0.** Duyệt `scene_ir_spec.md`.
+- [x] **1.** `git init` + commit baseline + push `origin/main`.
+- [x] **2.** Copy `crates/{geom,color,text}` + `assets/fonts` (Task 1.2, phần copy) — byte-identical.
+- [ ] **3.** **Cài Rust toolchain (`rustup`)** — chặn toàn bộ phần còn lại, hiện `cargo` không tồn tại.
+- [ ] **4.** `Cargo.toml` workspace + `rust-toolchain.toml` + `[workspace.lints]` (Task 1.1).
+- [ ] **5.** `cargo check` để chứng minh 3 crate vendor build được (Task 1.2, phần verify).
+- [ ] **6.** `skai-scene`: `document.rs`, `layer.rs`, `content.rs`, `validate.rs` (Task 1.3).
+- [ ] **7.** `skai-raster2d` → `skai-render` → `skai-export` → CLI (Task 1.4–1.7).
+- [ ] **8.** Bật cổng determinism thật: chạy `run_e2e_audit.py`, gate 8 phải PASS.
 
 ---
 
@@ -69,5 +77,6 @@ Thay bằng: danh sách module đúng, 10 cổng, 6 feature, checklist GUI 8 bư
 
 - **Archive NLE vẫn nằm trên đĩa:** `.skai-ai/2-memory/archive/darkworks-legacy/` chứa rule video. Không tự nạp (ngoài `.agents/`), nhưng khi grep phải phân biệt.
 - **Harness chưa từng chạy với workspace thật:** 3 script mới chưa được kiểm chứng với `Cargo.toml` + binary thật. Ca đầu tiên có code phải soi kỹ output, đặc biệt `LAYER_RULES` trong `audit.py` (tên package thật có thể lệch).
-- **Không có font bundle:** chưa copy `crates/text` ⇒ cổng 6 đang SKIP. Không có font nhúng thì render **không thể** tất định.
+- **Font đã có, nhưng nằm ở `assets/fonts/`:** `crates/text` dùng `include_bytes!("../../../assets/fonts/*.ttf")` — sửa font hay xoá thư mục này là build fail. Cổng 6 hiện PASS với 8 file.
+- **`craft-font-catalog` là git dependency** (`storytold/craft-libs`, rev `f01f6aca`) ⇒ build đầu tiên cần mạng.
 - **`tests/fixtures/poster_basic.json` viết trước khi schema được duyệt:** nếu Người Dùng đổi schema, phải sửa fixture theo.
