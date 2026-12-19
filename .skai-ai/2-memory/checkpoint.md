@@ -10,7 +10,7 @@
 - **Git:** ✅ repo đã khởi tạo trên nhánh **`main`**. Baseline commit `82fc371` — `chore: bootstrap agent cockpit, architecture docs and audit harness` (77 file, 5.854 dòng). Working tree sạch.
 - **Chưa có remote** — chưa `git remote add origin`.
 - **Môi trường:** Linux x86_64, Rust (chưa có `Cargo.toml`), `opencode` v2.5.1 làm AI provider, Python 3.14.
-- **Kiểm toán cuối phiên:** `run_e2e_audit.py --no-release` → **5 PASS** (cargo check, cargo test, cargo clippy, static audit, bundled fonts), 4 SKIP (chưa có binary `skaaa`), 0 FAIL.
+- **Kiểm toán cuối phiên:** `run_e2e_audit.py --no-release` → **6 PASS** (workspace, cargo check, cargo test, cargo clippy, static audit, bundled fonts), 4 SKIP (chưa có binary `skaaa`), 0 FAIL.
 
 ---
 
@@ -70,9 +70,11 @@ Thay bằng: danh sách module đúng, 10 cổng, 6 feature, checklist GUI 8 bư
 - [x] **3.** Cài Rust toolchain (`rustup`) — `rustc 1.100.1`.
 - [x] **4.** `Cargo.toml` workspace + `rust-toolchain.toml` + `[workspace.lints]` (Task 1.1).
 - [x] **5.** `cargo check` / `test` / `clippy` — 3 crate vendor build sạch, 0 warning.
-- [ ] **6.** `skai-scene`: `document.rs`, `layer.rs`, `content.rs`, `validate.rs` (Task 1.3).
-- [ ] **7.** `skai-raster2d` → `skai-render` → `skai-export` → CLI (Task 1.4–1.7).
-- [ ] **8.** Bật cổng determinism thật: chạy `run_e2e_audit.py`, gate 8 phải PASS.
+- [x] **6.** `skai-scene`: 10 file, 16 test PASS, clippy sạch (Task 1.3).
+- [ ] **7.** `skai-raster2d`: buffer RGBA8, blend 13 mode, gradient, stroke, mask (Task 1.4).
+- [ ] **8.** `skai-render`: Document → RGBA8 + matrix stack cho group lồng (Task 1.5).
+- [ ] **9.** `skai-export` + `apps/skaaa` CLI `render`/`validate` (Task 1.6–1.7).
+- [ ] **10.** Fixture `poster_image.json` + bật cổng determinism thật (gate 8 phải PASS).
 
 ---
 
@@ -82,6 +84,9 @@ Thay bằng: danh sách module đúng, 10 cổng, 6 feature, checklist GUI 8 bư
 - **Harness đã chạy với workspace thật:** 5/9 cổng PASS, 0 FAIL. `LAYER_RULES` trong `audit.py` mới chỉ được kiểm với crate vendor (bị bỏ qua) — sẽ có tác dụng thật khi `skai-*` xuất hiện, lúc đó soi lại tên package.
 - **Cảnh báo manifest của vendor:** `crates/text` khai `filmcraft-color` nhưng không dùng. Không sửa file vendor; đã xử lý bằng `[workspace.lints.cargo] unused_dependencies = "allow"`.
 - **`unused_workspace_dependencies`:** các dependency nền (`serde_json`, `thiserror`, `image`, `filmcraft-geom`, `filmcraft-text`) đã khai trước nhưng chưa crate nào dùng ⇒ đã allow, nhớ gỡ allow khi đủ crate dùng.
+- **Clippy chặn `!(a < b)` trên `f64`** (`neg_cmp_op_on_partial_ord`). Dùng `matches!(a.partial_cmp(&b), Some(Ordering::Less))` — đã dính 1 lần trong `validate.rs`.
+- **Lifetime `Option<&mut dyn FnMut>`:** không truyền qua ranh giới hàm được (object bound mặc định bằng lifetime của borrow). Phải kiểm tra ngay trong hàm sở hữu nó.
+- **`Cargo.toml` gốc không khai `skai-scene` khi thêm crate mới:** `members = ["crates/*"]` tự nhận, nhưng `[workspace.dependencies]` phải thêm tay nếu crate khác muốn dùng.
 - **Font đã có, nhưng nằm ở `assets/fonts/`:** `crates/text` dùng `include_bytes!("../../../assets/fonts/*.ttf")` — sửa font hay xoá thư mục này là build fail. Cổng 6 hiện PASS với 8 file.
 - **`craft-font-catalog` là git dependency** (`storytold/craft-libs`, rev `f01f6aca`) ⇒ build đầu tiên cần mạng.
 - **`tests/fixtures/poster_basic.json` viết trước khi schema được duyệt:** nếu Người Dùng đổi schema, phải sửa fixture theo.

@@ -95,3 +95,14 @@
 - **`[workspace.lints.cargo]` allow 2 cảnh báo:** `unused_dependencies` (vendor khai `filmcraft-color` mà không dùng — không được sửa file vendor) và `unused_workspace_dependencies` (dependency nền khai trước cho `skai-*`).
 - **`Cargo.lock` được commit** — app nhị phân, cần build lặp lại được.
 - **Kiểm chứng:** `cargo check --workspace --all-targets` + `cargo test -p filmcraft-text` + `cargo clippy -- -D warnings` → **0 warning, 0 error**. Text engine thật sự chạy (shaping + glyph mask test pass).
+
+## 18. Group Lồng Được & Mask Trong Không Gian Layer (2026-12-19)
+- **Quyết định (Người Dùng chọn):** `Content::Group` **lồng được**, `Layer::transform` của group **áp xuống toàn bộ con** (matrix stack khi render). Một layer chỉ có **một cha**; vòng lặp ⇒ `E009`.
+- **Lý do:** app poster sống bằng các khối lặp lại (badge, card, logo lockup). Nếu phẳng, mỗi lần dời phải quét chọn nhiều layer và rất dễ lệch 1px.
+- **Quyết định 2:** `Layer::mask` nằm **trong không gian layer**, áp **trước** transform — mask dính vào layer như giấy cắt.
+- **Hệ quả:** `scene_ir_spec.md` mục 4.5 đã sửa lại (bản nháp cũ ghi "duyệt phẳng" — trái với quyết định này). Renderer bắt buộc dùng matrix stack; `validate` đã có sẵn phần chống vòng lặp.
+
+## 19. `skai-scene` Hoàn Thành (Task 1.3) (2026-12-19)
+- **Đã viết:** 10 file, 1.751 dòng (file lớn nhất 238 dòng — dưới trần 700 rất xa), 16 integration test PASS, `clippy -D warnings` sạch.
+- **Chốt kỹ thuật:** màu lưu `u8` (không phải `f32`) để save/reload ra cùng bytes; `validate()` không resolve font (L0 không được phụ thuộc text engine) nên có thêm `validate_with_fonts()`; patch chỉ hỗ trợ `add/remove/replace/test`; `apply_patch` clone → apply → validate → swap để bảo đảm atomic.
+- **Nguồn gốc lỗi đã gặp:** clippy `neg_cmp_op_on_partial_ord` khi viết `!(a < b)` trên `f64` — sửa bằng `partial_cmp`; `#[derive(Default)]` + `#[default]` thay vì `impl Default` tay; lifetime của `Option<&mut dyn FnMut>` khi truyền qua ranh giới hàm — phải kiểm tra font **ngay trong** hàm `check` thay vì đẩy sang helper.

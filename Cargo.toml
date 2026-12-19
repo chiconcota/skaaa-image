@@ -14,6 +14,7 @@ rust-version = "1.95"
 filmcraft-geom = { path = "crates/geom" }
 filmcraft-color = { path = "crates/color" }
 filmcraft-text = { path = "crates/text" }
+skai-scene = { path = "crates/scene" }
 
 # Upstream font catalog. Pinned to the same revision as the FilmCraft tree so
 # the bundled faces stay identical.

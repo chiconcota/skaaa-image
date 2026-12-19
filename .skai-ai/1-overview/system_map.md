@@ -106,7 +106,7 @@ Hai chiều với AI:
 | Module / Crate | Trạng thái | Mô tả | Mục tiêu kế tiếp |
 | :--- | :---: | :--- | :--- |
 | **Workspace & Harness** | 🟢 | Workspace root (edition 2024, resolver 3, toolchain ghim 1.100.1) + harness 10 cổng đã chạy thật: 5 PASS / 0 FAIL | Thêm `apps/skaaa` ở Task 1.7 |
-| **Scene IR (`skai-scene`)** | 🔴 | Document/Layer/Content, validate, JSON Patch | Viết theo `scene_ir_spec.md` |
+| **Scene IR (`skai-scene`)** | 🟢 | Document/Layer/Content, 9 mã lỗi, JSON Patch có lock guard, 16 test | Dùng làm nền cho `raster2d`/`render` |
 | **Raster 2D (`skai-raster2d`)** | 🔴 | Gradient, stroke, mask, blend, compositing | Tách từ `text::raster`, mở rộng |
 | **Render (`skai-render`)** | 🔴 | Document → RGBA8, supersample, tất định | Chặng 1 |
 | **Export (`skai-export`)** | 🔴 | PNG/JPEG/WebP/TIFF/BMP, không metadata thời gian | Chặng 1 |
@@ -138,6 +138,13 @@ flowchart TD
 ---
 
 ## 8. NHẬT KÝ THAY ĐỔI GẦN NHẤT (RECENT LOGS)
+
+- **2026-12-19 (Ca 5 — `skai-scene` Hoàn Thành: Scene IR + Validate + JSON Patch):**
+  - Viết 10 file (1.751 dòng, file lớn nhất 238), **16 integration test PASS**, `clippy -D warnings` sạch.
+  - Nội dung: `Document`/`Canvas`/`Asset`; `Layer` + `Transform` + `Anchor` (9) + `Mask`; 5 `Content` (text/shape/image/path/group); `Fill` (solid/linear/radial/none), `Stroke`, `Shadow`; 13 `BlendMode`; 9 mã lỗi `E001..E009`; JSON Patch RFC 6902 (`add/remove/replace/test`) có lock guard + rollback.
+  - Chốt theo lựa chọn của Người Dùng (decision-log #18): **group lồng được**, transform áp xuống con qua matrix stack; **mask trong không gian layer** áp trước transform. `scene_ir_spec.md` mục 4.5 đã sửa lại cho khớp.
+  - Chốt kỹ thuật (decision-log #19): màu lưu `u8` để save/reload ra cùng bytes; `validate()` không resolve font ⇒ thêm `validate_with_fonts()`; patch chỉ 4 op; atomic bằng clone → apply → validate → swap.
+  - Cổng E2E: **6 PASS** (thêm `workspace`), 4 SKIP, **0 FAIL**.
 
 - **2026-12-19 (Ca 4 — Cargo Workspace Root, Vendor Crates Build Được):**
   - Cài Rust `1.100.1` (rustup, stable) và ghim trong `rust-toolchain.toml`.

@@ -163,10 +163,16 @@
 ### 4.5 `group`
 
 ```json
-{ "type": "group", "children": ["title", "badge"], "blend": "normal" }
+{ "type": "group", "children": ["title", "badge"] }
 ```
 
-Group chỉ chứa `id` của layer khác (không lồng vô hạn; renderer duyệt phẳng theo thứ tự).
+**Group lồng được và transform áp xuống con** (đã duyệt 2026-12-19, decision-log #18):
+- Layer con có toạ độ **tương đối so với cha**; transform của group (x/y/scale/rotation) áp lên toàn bộ con như một khối.
+- Renderer giữ một **matrix stack**: push khi vào group, pop khi ra.
+- Một layer chỉ được có **một cha** (vi phạm ⇒ `E003`). Vòng lặp `group → con → group` ⇒ `E009`.
+- `content.blend` (tuỳ chọn) ghi đè `layer.blend` khi composite cả cụm.
+
+**Mask nằm trong không gian layer** (đã duyệt 2026-12-19): mask dính vào layer như giấy cắt — dời/xoay layer thì mask đi theo, áp **trước** transform của layer lên canvas.
 
 ---
 
