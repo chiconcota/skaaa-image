@@ -1,15 +1,14 @@
 # SỔ BÀN GIAO TIẾN ĐỘ CA KÍP: SKAAA IMAGE (checkpoint.md)
-@project: SKAAA IMAGE | @phòng_ban: Khởi tạo & Buồng lái AI | @status: 🟢 Giai đoạn 0 xong (tài liệu + harness) — 🔴 Chưa có mã nguồn
-@session_end: 2026-12-19 | @next_session_focus: Duyệt Scene IR → `git init` → Cargo workspace (Task 1.1 → 1.2)
+@project: SKAAA IMAGE | @phòng_ban: Lõi Scene IR | @status: 🟡 Giai đoạn 1 đang chạy — Task 1.1, 1.2, 1.3 xong (workspace + vendor crates + `skai-scene`)
+@session_end: 2026-12-19 | @next_session_focus: Task 1.4 — `skai-raster2d` (buffer RGBA8, 13 blend mode, gradient, stroke, mask)
 
 > Sổ bàn giao giữa các phiên. Mở phiên mới (`/start_session`) đọc file này trước.
 
 ---
 
 ## 1. NHÁNH GIT & TRẠNG THÁI
-- **Git:** ✅ repo đã khởi tạo trên nhánh **`main`**. Baseline commit `82fc371` — `chore: bootstrap agent cockpit, architecture docs and audit harness` (77 file, 5.854 dòng). Working tree sạch.
-- **Chưa có remote** — chưa `git remote add origin`.
-- **Môi trường:** Linux x86_64, Rust (chưa có `Cargo.toml`), `opencode` v2.5.1 làm AI provider, Python 3.14.
+- **Git:** ✅ nhánh **`main`**, remote `origin` = https://github.com/chiconcota/skaaa-image. HEAD `ef6a95d` (`feat(scene): implement the scene IR, validation and JSON patch`). Working tree sạch, đã push.
+- **Môi trường:** Linux x86_64, **Rust 1.100.1** (rustup, ghim trong `rust-toolchain.toml`), `opencode` v2.5.1 làm AI provider, Python 3.14.
 - **Kiểm toán cuối phiên:** `run_e2e_audit.py --no-release` → **6 PASS** (workspace, cargo check, cargo test, cargo clippy, static audit, bundled fonts), 4 SKIP (chưa có binary `skaaa`), 0 FAIL.
 
 ---
@@ -42,6 +41,11 @@ Thay bằng: danh sách module đúng, 10 cổng, 6 feature, checklist GUI 8 bư
 
 ### 2.5. Fixture đầu tiên
 `tests/fixtures/poster_basic.json` — nền gradient + chữ "SKAAA" (Inter 800, 220px). Là hợp đồng cho cổng determinism.
+
+### 2.6. `skai-scene` — Scene IR hoàn chỉnh (Task 1.3)
+10 file, 1.751 dòng (lớn nhất 238), **16 integration test PASS**, `clippy -D warnings` sạch.
+Gồm: `Document`/`Canvas`/`Asset`, `Layer`/`Transform`/`Anchor`/`Mask`, 5 `Content`, `Fill`/`Stroke`/`Shadow`, 13 `BlendMode`, 9 mã lỗi `E001..E009`, JSON Patch `add/remove/replace/test` có lock guard + rollback atomic.
+Chi tiết: `.skai-ai/3-modules/scene/architecture.md`.
 
 ---
 
